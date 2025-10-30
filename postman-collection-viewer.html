@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Postman Collection Viewer</title>
+	<style>
+		*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111;background:#fff}
+		.container{max-width:1300px;margin:0 auto;padding:1rem}
+		.grid{display:grid;grid-template-columns:1fr;gap:1rem}
+		@media(min-width:1100px){.grid{grid-template-columns:400px 1fr}}
+		.card{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fff}
+		.tree ul{list-style:none;margin:0;padding-left:1rem}
+		.tree li{margin:.25rem 0}
+		.badge{display:inline-block;padding:.15rem .5rem;border-radius:.375rem;font-weight:700;color:#fff}
+		.badge.get{background:#16a34a}.badge.post{background:#0ea5e9}.badge.put{background:#f59e0b}.badge.delete{background:#dc2626}
+		pre{background:#0b1021;color:#e2e8f0;padding:1rem;border-radius:.5rem;white-space:pre-wrap}
+		button{padding:.6rem 1rem;border:0;border-radius:.5rem;background:#0b5fff;color:#fff;font-weight:700;cursor:pointer}
+		.small{color:#555;font-size:.9rem}
+		table{width:100%;border-collapse:collapse}
+		th,td{padding:.5rem;border-bottom:1px solid #e5e7eb;text-align:left}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Postman Collection Viewer</h1>
+		<div class="card">
+			<label for="file">Upload Collection JSON</label>
+			<input type="file" id="file" accept="application/json">
+			<button id="exportBtn" style="margin-top:.5rem">Export Test Report (HTML)</button>
+		</div>
+		<div class="grid" style="margin-top:1rem">
+			<section class="card tree">
+				<h2>Requests</h2>
+				<div id="tree"></div>
+			</section>
+			<section class="card">
+				<h2>Details</h2>
+				<div id="details" class="small">Select a request to view details.</div>
+			</section>
+		</div>
+		<section class="card" style="margin-top:1rem">
+			<h2>Script Analyzer</h2>
+			<ul>
+				<li>Total tests: <strong id="tTests">0</strong></li>
+				<li>Environment variables used: <strong id="tEnv">-</strong></li>
+				<li>Authorization type: <strong id="tAuth">-</strong></li>
+			</ul>
+		</section>
+	</div>
+
+	<script>
+		const mockCollection = {
+			info: { name: "Sample API" },
+			item: [
+				{ name:"Users", item:[
+					{ name:"List Users", request:{ method:"GET", url:"https://api.example.com/users", header:[{key:'Accept',value:'application/json'}], body:null }, event:[{listen:'test', script:{exec:['pm.test("status is 200", function(){ pm.response.to.have.status(200) })']}}] },
+					{ name:"Create User", request:{ method:"POST", url:"https://api.example.com/users", header:[{key:'Content-Type',value:'application/json'}], body:{mode:'raw', raw:'{"name":"Alice"}'} }, event:[{listen:'prerequest', script:{exec:['pm.environment.set("token","abc")']}}, {listen:'test', script:{exec:['pm.test("created", ()=>{})']}}] }
+				]},
+				{ name:"Orders", item:[
+					{ name:"Get Order", request:{ method:"GET", url:"https://api.example.com/orders/1", header:[], body:null }, event:[] }
+				]}
+			],
+			variable:[{key:'baseUrl', value:'https://api.example.com'}],
+			auth:{ type:'bearer' }
+		};
+		let current = mockCollection;
+
+		function renderTree(){
+			const root = document.getElementById('tree');
+			root.innerHTML = '';
+			function group(node){
+				const ul=document.createElement('ul');
+				node.item.forEach(child=>{
+					const li=document.createElement('li');
+					if(child.item){
+						li.innerHTML = `<strong>${child.name}</strong>`;
+						li.appendChild(group(child));
+					}else{
+						const m = child.request.method;
+						li.innerHTML = `<span class="badge ${m.toLowerCase()}">${m}</span> <a href="#" data-path="${child.name}">${child.name}</a>`;
+						li.querySelector('a').addEventListener('click',(e)=>{e.preventDefault();showDetails(child);});
+					}
+					ul.appendChild(li);
+				});
+				return ul;
+			}
+			root.appendChild(group(current));
+		}
+		function showDetails(node){
+			const d=document.getElementById('details');
+			const req=node.request;
+			const pre=(node.event||[]).find(e=>e.listen==='prerequest');
+			const test=(node.event||[]).find(e=>e.listen==='test');
+			d.innerHTML = `
+				<h3>${node.name}</h3>
+				<p><span class="badge ${req.method.toLowerCase()}">${req.method}</span> ${req.url}</p>
+				<h4>Headers</h4>
+				${(req.header||[]).length? `<table>${req.header.map(h=>`<tr><td>${h.key}</td><td>${h.value}</td></tr>`).join('')}</table>`:'<p>-</p>'}
+				<h4>Body</h4>
+				<pre>${req.body && req.body.raw ? req.body.raw : '-'}</pre>
+				<h4>Pre-request Script</h4>
+				<pre>${pre?pre.script.exec.join('\n'):'-'}</pre>
+				<h4>Test Scripts</h4>
+				<pre>${test?test.script.exec.join('\n'):'-'}</pre>
+			`;
+		}
+		function analyze(){
+			let tests=0; const envVars=new Set(); let auth='-';
+			function walk(items){
+				(items||[]).forEach(it=>{
+					if(it.item) return walk(it.item);
+					(it.event||[]).forEach(ev=>{
+						if(ev.listen==='test') tests += ev.script.exec.length;
+						if(ev.listen==='prerequest') ev.script.exec.forEach(l=>{
+							const m=l.match(/pm\.environment\.set\(['"](.*?)['"]/);
+							if(m) envVars.add(m[1]);
+						});
+					});
+				});
+			}
+			walk(current.item);
+			if(current.auth && current.auth.type) auth=current.auth.type;
+			document.getElementById('tTests').textContent = tests;
+			document.getElementById('tEnv').textContent = envVars.size? Array.from(envVars).join(', '):'-';
+			document.getElementById('tAuth').textContent = auth;
+		}
+		function exportReport(){
+			const html = `<!doctype html><html><head><meta charset="utf-8"><title>Postman Test Report</title></head><body><h1>${current.info?.name||'Collection'}</h1><p>Requests: ${current.item.length}</p></body></html>`;
+			const blob = new Blob([html], {type:'text/html'});
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement('a'); a.href=url; a.download='postman-report.html'; a.click(); URL.revokeObjectURL(url);
+		}
+		document.getElementById('exportBtn').addEventListener('click', exportReport);
+		document.getElementById('file').addEventListener('change', async (e)=>{
+			const f=e.target.files[0]; if(!f) return;
+			try{ current = JSON.parse(await f.text()); }catch{ alert('Invalid JSON'); return; }
+			renderTree(); analyze();
+		});
+		// init
+		renderTree(); analyze();
+	</script>
+</body>
+</html>

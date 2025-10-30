@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Lighthouse Karşılaştırma</title>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+	<style>
+		*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111;background:#fff}
+		.container{max-width:1200px;margin:0 auto;padding:1rem}
+		.grid{display:grid;grid-template-columns:1fr;gap:1rem}
+		@media(min-width:1000px){.grid{grid-template-columns:1fr 1fr}}
+		.card{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fff}
+		.metric{display:grid;grid-template-columns:120px 1fr;gap:1rem;align-items:center}
+		.badge{display:inline-block;padding:.25rem .5rem;border-radius:.375rem;font-weight:700;background:#eee}
+		ul{margin:0;padding-left:1.25rem}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Lighthouse Rapor Karşılaştırma</h1>
+		<div class="grid">
+			<section class="card">
+				<h2>Local Server <span class="badge">Örnek Skorlar</span></h2>
+				<div class="metric"><canvas id="locPerf" width="120" height="120"></canvas><div>Performance: <strong>68</strong></div></div>
+				<div class="metric"><canvas id="locAcc" width="120" height="120"></canvas><div>Accessibility: <strong>85</strong></div></div>
+				<div class="metric"><canvas id="locBP" width="120" height="120"></canvas><div>Best Practices: <strong>92</strong></div></div>
+				<div class="metric"><canvas id="locSEO" width="120" height="120"></canvas><div>SEO: <strong>75</strong></div></div>
+			</section>
+			<section class="card">
+				<h2>CDN <span class="badge">Örnek Skorlar</span></h2>
+				<div class="metric"><canvas id="cdnPerf" width="120" height="120"></canvas><div>Performance: <strong>94</strong> (<span id="dPerf"></span> fark)</div></div>
+				<div class="metric"><canvas id="cdnAcc" width="120" height="120"></canvas><div>Accessibility: <strong>85</strong> (<span id="dAcc"></span> fark)</div></div>
+				<div class="metric"><canvas id="cdnBP" width="120" height="120"></canvas><div>Best Practices: <strong>95</strong> (<span id="dBP"></span> fark)</div></div>
+				<div class="metric"><canvas id="cdnSEO" width="120" height="120"></canvas><div>SEO: <strong>78</strong> (<span id="dSEO"></span> fark)</div></div>
+			</section>
+		</div>
+
+		<section class="card" style="margin-top:1rem">
+			<h2>İyileştirme Önerileri</h2>
+			<ul>
+				<li>Resimleri modern formatlara (WebP/AVIF) dönüştürün</li>
+				<li>Critical CSS inline, kalanları asenkron yükleyin</li>
+				<li>3rd party scriptleri geciktirin ve self-host düşünün</li>
+				<li>ARIA rollerini gözden geçirerek erişilebilirliği güçlendirin</li>
+			</ul>
+		</section>
+	</div>
+	<script>
+		const local = { perf:68, acc:85, bp:92, seo:75 };
+		const cdn = { perf:94, acc:85, bp:95, seo:78 };
+		function colorFor(score){
+			if(score>=90) return '#16a34a';
+			if(score>=50) return '#f59e0b';
+			return '#dc2626';
+		}
+		function ring(id, val){
+			new Chart(document.getElementById(id), {
+				type:'doughnut',
+				data:{
+					labels:['Score','Remaining'],
+					datasets:[{ data:[val, 100-val], backgroundColor:[colorFor(val),'#e5e7eb'], borderWidth:0 }]
+				},
+				options:{ cutout:'70%', plugins:{legend:{display:false}, tooltip:{enabled:false}}, animation:false }
+			});
+		}
+		function diff(a,b){return (b-a)>0?`+${b-a}`:`${b-a}`}
+		ring('locPerf', local.perf); ring('cdnPerf', cdn.perf);
+		ring('locAcc', local.acc); ring('cdnAcc', cdn.acc);
+		ring('locBP', local.bp); ring('cdnBP', cdn.bp);
+		ring('locSEO', local.seo); ring('cdnSEO', cdn.seo);
+		document.getElementById('dPerf').textContent = diff(local.perf, cdn.perf);
+		document.getElementById('dAcc').textContent = diff(local.acc, cdn.acc);
+		document.getElementById('dBP').textContent = diff(local.bp, cdn.bp);
+		document.getElementById('dSEO').textContent = diff(local.seo, cdn.seo);
+	</script>
+</body>
+</html>

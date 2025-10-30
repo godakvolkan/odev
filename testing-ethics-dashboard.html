@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Testing Ethics Dashboard — Which Humans?</title>
+	<style>
+		*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111;background:#fff}
+		.container{max-width:1100px;margin:0 auto;padding:1rem}
+		.hero{background:#0b5fff;color:#fff;border-radius:.75rem;padding:2rem}
+		.grid{display:grid;grid-template-columns:1fr;gap:1rem}
+		@media(min-width:1000px){.grid{grid-template-columns:1fr 1fr}}
+		.card{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fff}
+		table{width:100%;border-collapse:collapse}
+		th,td{padding:.6rem;border-bottom:1px solid #e5e7eb;text-align:left}
+		.badge{display:inline-block;padding:.25rem .5rem;border-radius:.375rem;font-weight:700}
+		.badge.low{background:#d1fae5;color:#065f46}
+		.badge.med{background:#fef9c3;color:#854d0e}
+		.badge.high{background:#fee2e2;color:#991b1b}
+		label{font-weight:600}
+		.case{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<section class="hero">
+			<h1>AI vs Human in Testing — “Which Humans?”</h1>
+			<p>Test süreçlerinde AI ve insan rollerinin adil, güvenli ve şeffaf biçimde dağıtılması için hızlı bir rehber.</p>
+		</section>
+
+		<section class="card" style="margin-top:1rem">
+			<h2>Karar Matrisi</h2>
+			<table>
+				<thead><tr><th>Task</th><th>AI Role</th><th>Human Role</th><th>Decision Maker</th></tr></thead>
+				<tbody>
+					<tr><td>Test Design</td><td>Öneri üretimi, veri varyasyonu</td><td>Senaryo onayı, kapsam belirleme</td><td>QA Lead</td></tr>
+					<tr><td>Execution</td><td>Otomatik koşum, veri toplama</td><td>Kritik yol denetimi</td><td>Automation Engineer</td></tr>
+					<tr><td>Analysis</td><td>Log/sonuç özetleme</td><td>Kök neden analizi</td><td>Senior QA</td></tr>
+					<tr><td>Bug Triage</td><td>Öncelik tahmini</td><td>Onay ve atama</td><td>Triager</td></tr>
+					<tr><td>Final Approval</td><td>Risk sinyalleri raporu</td><td>Nihai karar</td><td>QA Manager</td></tr>
+				</tbody>
+			</table>
+		</section>
+
+		<section class="card" style="margin-top:1rem">
+			<h2>AI Autonomy Level</h2>
+			<input id="slider" type="range" min="0" max="100" value="30">
+			<p>Seviye: <strong id="lvl">30%</strong> • Risk: <span id="risk" class="badge low">Low Risk - High Human Control</span></p>
+		</section>
+
+		<section class="grid" style="margin-top:1rem">
+			<div class="case">
+				<h3>Scenario 1: API Response Validation</h3>
+				<p>AI önerilen: Şema doğrulama, yanıt diff analizi, iskelet testler.</p>
+			</div>
+			<div class="case">
+				<h3>Scenario 2: Security Testing</h3>
+				<p>Human önerilen: İş bağlamı, etik değerlendirme, false-positive ayıklama.</p>
+			</div>
+			<div class="case">
+				<h3>Scenario 3: Performance Testing</h3>
+				<p>Hybrid: AI ile yük senaryosu, insanla sonuç yorumu ve kapasite planı.</p>
+			</div>
+		</section>
+
+		<section class="card" style="margin-top:1rem">
+			<h2>Ethical Checklist</h2>
+			<label><input type="checkbox"> Data privacy ensured</label><br>
+			<label><input type="checkbox"> Bias detection in place</label><br>
+			<label><input type="checkbox"> Human override available</label><br>
+			<label><input type="checkbox"> Audit trail maintained</label>
+		</section>
+	</div>
+	<script>
+		const slider=document.getElementById('slider');
+		const lvl=document.getElementById('lvl');
+		const risk=document.getElementById('risk');
+		function update(){
+			const v=Number(slider.value); lvl.textContent = v+"%";
+			if(v<=30){ risk.textContent='Low Risk - High Human Control'; risk.className='badge low'; }
+			else if(v<=70){ risk.textContent='Medium Risk - Hybrid Model'; risk.className='badge med'; }
+			else { risk.textContent='High Risk - Minimal Human Control'; risk.className='badge high'; }
+		}
+		slider.addEventListener('input', update); update();
+	</script>
+</body>
+</html>

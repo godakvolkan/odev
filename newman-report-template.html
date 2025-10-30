@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Newman Report Template</title>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+	<style>
+		*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1f2937;background:#fff}
+		.container{max-width:1100px;margin:0 auto;padding:1rem}
+		h1{margin:.5rem 0}
+		.grid{display:grid;grid-template-columns:1fr;gap:1rem}
+		@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+		.card{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fff}
+		.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+		.kpi .item{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fafafa;text-align:center}
+		.badge{display:inline-block;padding:.25rem .5rem;border-radius:.375rem;font-weight:700}
+		.badge.pass{background:#d1fae5;color:#065f46}
+		.badge.fail{background:#fee2e2;color:#991b1b}
+		table{width:100%;border-collapse:collapse}
+		th,td{padding:.6rem;border-bottom:1px solid #e5e7eb;text-align:left}
+		tr.success td{background:#f0fdf4}
+		tr.fail td{background:#fef2f2}
+		pre{white-space:pre-wrap;word-wrap:break-word;background:#0b1021;color:#e2e8f0;padding:1rem;border-radius:.5rem}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Newman Test Report</h1>
+		<div class="kpi">
+			<div class="item"><div>Total Tests</div><div id="kpi-total" style="font-size:1.5rem;font-weight:800">8</div></div>
+			<div class="item"><div>Passed</div><div id="kpi-passed" style="font-size:1.5rem;font-weight:800">7</div></div>
+			<div class="item"><div>Failed</div><div id="kpi-failed" style="font-size:1.5rem;font-weight:800">1</div></div>
+			<div class="item"><div>Avg Response Time</div><div id="kpi-rt" style="font-size:1.5rem;font-weight:800">245ms</div></div>
+		</div>
+
+		<div class="grid" style="margin-top:1rem">
+			<section class="card">
+				<h2>Test Results</h2>
+				<table>
+					<thead><tr><th>#</th><th>Name</th><th>Status</th><th>Response Time</th></tr></thead>
+					<tbody id="test-rows"></tbody>
+				</table>
+			</section>
+			<section class="card">
+				<h2>Success Ratio</h2>
+				<canvas id="barChart" height="160"></canvas>
+			</section>
+		</div>
+
+		<section class="card" style="margin-top:1rem">
+			<h2>Request - Response Preview</h2>
+			<div class="grid">
+				<div>
+					<h3>Request</h3>
+					<pre id="req">GET /users</pre>
+				</div>
+				<div>
+					<h3>Response</h3>
+					<pre id="res">{ "status": 200, "data": [{"id":1,"name":"Alice"}] }</pre>
+				</div>
+			</div>
+		</section>
+	</div>
+
+	<script>
+		const tests = [
+			{ id:1, name:"GET /users should return 200", status:"pass", time:210 },
+			{ id:2, name:"POST /users should validate email", status:"pass", time:320 },
+			{ id:3, name:"GET /users/1 returns body", status:"pass", time:190 },
+			{ id:4, name:"PUT /users/1 updates", status:"pass", time:260 },
+			{ id:5, name:"DELETE /users/1 returns 204", status:"pass", time:220 },
+			{ id:6, name:"GET /orders returns list", status:"pass", time:240 },
+			{ id:7, name:"POST /orders invalid amount", status:"fail", time:410 },
+			{ id:8, name:"GET /healthz ok", status:"pass", time:160 },
+		];
+		const tbody = document.getElementById('test-rows');
+		tests.forEach(t=>{
+			const tr = document.createElement('tr');
+			tr.className = t.status === 'pass' ? 'success' : 'fail';
+			tr.innerHTML = `<td>${t.id}</td><td>${t.name}</td><td><span class="badge ${t.status==='pass'?'pass':'fail'}">${t.status.toUpperCase()}</span></td><td>${t.time}ms</td>`;
+			tbody.appendChild(tr);
+		});
+		new Chart(document.getElementById('barChart'), {
+			type: 'bar',
+			data: {
+				labels: ['Passed','Failed'],
+				datasets: [{
+					label: 'Count',
+					data: [7,1],
+					backgroundColor: ['#16a34a','#dc2626']
+				}]
+			},
+			options: {
+				plugins:{legend:{display:false}},
+				scales:{ y:{ beginAtZero:true, ticks:{ stepSize:1 }}}
+			}
+		});
+	</script>
+</body>
+</html>

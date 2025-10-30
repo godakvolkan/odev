@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Google AI Studio Test Dashboard (Mock)</title>
+	<style>
+		*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#111;background:#fff}
+		.container{max-width:1200px;margin:0 auto;padding:1rem}
+		.grid{display:grid;grid-template-columns:1fr;gap:1rem}
+		@media(min-width:1000px){.grid{grid-template-columns:1fr 1fr}}
+		.card{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fff}
+		label{display:block;margin:.25rem 0;font-weight:600}
+		input,select,textarea{width:100%;padding:.6rem .75rem;border:1px solid #cbd5e1;border-radius:.5rem}
+		button{padding:.6rem 1rem;border:0;border-radius:.5rem;background:#0b5fff;color:#fff;font-weight:700;cursor:pointer}
+		table{width:100%;border-collapse:collapse}
+		th,td{padding:.6rem;border-bottom:1px solid #e5e7eb;text-align:left}
+		.badge{display:inline-block;padding:.2rem .5rem;border-radius:.375rem;font-weight:700}
+		.badge.success{background:#d1fae5;color:#065f46}
+		.badge.fail{background:#fee2e2;color:#991b1b}
+		pre{background:#0b1021;color:#e2e8f0;padding:1rem;border-radius:.5rem;white-space:pre-wrap}
+		.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<h1>Google AI Studio Test Dashboard (Mock)</h1>
+		<section class="card">
+			<h2>Send API Request</h2>
+			<div class="grid">
+				<div>
+					<label for="prompt">Prompt</label>
+					<textarea id="prompt" rows="5">Explain the benefits of testing automation.</textarea>
+				</div>
+				<div>
+					<label for="model">Model</label>
+					<select id="model">
+						<option>gemini-pro</option>
+						<option>gemini-pro-vision</option>
+					</select>
+					<div style="margin-top:1rem"><button id="testBtn">Test API</button></div>
+				</div>
+			</div>
+		</section>
+
+		<div class="grid" style="margin-top:1rem">
+			<section class="card">
+				<h2>Response</h2>
+				<p>Response time: <span id="respTime" class="mono">-</span> • Tokens: <span id="tokens" class="mono">-</span></p>
+				<h3>Raw JSON</h3>
+				<pre id="rawJson">{}</pre>
+				<h3>Formatted Text</h3>
+				<pre id="formatted">(no data)</pre>
+			</section>
+			<section class="card">
+				<h2>AI Response Validator</h2>
+				<p>“Bu yanıt anlamlı mı?” analizi:</p>
+				<p id="aiAnalysis">-</p>
+				<p>Duygu durumu: <strong id="sentiment">neutral</strong></p>
+			</section>
+		</div>
+
+		<section class="card" style="margin-top:1rem">
+			<h2>Test Results</h2>
+			<table>
+				<thead><tr><th>Timestamp</th><th>Prompt</th><th>Status</th><th>Response Time</th></tr></thead>
+				<tbody id="results"></tbody>
+			</table>
+		</section>
+	</div>
+
+	<script>
+		const resultsEl = document.getElementById('results');
+		const rawEl = document.getElementById('rawJson');
+		const fmtEl = document.getElementById('formatted');
+		const timeEl = document.getElementById('respTime');
+		const tokensEl = document.getElementById('tokens');
+		const analysisEl = document.getElementById('aiAnalysis');
+		const sentimentEl = document.getElementById('sentiment');
+		function addRow({ts,prompt,status,ms}){
+			const tr=document.createElement('tr');
+			tr.innerHTML = `<td class="mono">${ts}</td><td>${prompt.slice(0,60)}${prompt.length>60?'…':''}</td><td><span class="badge ${status==='success'?'success':'fail'}">${status}</span></td><td class="mono">${ms}ms</td>`;
+			resultsEl.prepend(tr);
+		}
+		function mockAi(prompt, model){
+			const start=performance.now();
+			return new Promise(resolve=>{
+				setTimeout(()=>{
+					const ms=Math.round(performance.now()-start);
+					const text = `Model ${model} says: Testing automation improves reliability, speed, and consistency.`;
+					const tokens = Math.max(20, Math.round(text.length/4));
+					resolve({ms, tokens, raw:{model, content:text, usage:{tokens}}, formatted:text});
+				}, 300+Math.random()*300);
+			});
+		}
+		document.getElementById('testBtn').addEventListener('click', async ()=>{
+			const prompt = document.getElementById('prompt').value.trim();
+			const model = document.getElementById('model').value;
+			try{
+				const {ms, tokens, raw, formatted} = await mockAi(prompt, model);
+				timeEl.textContent = `${ms}ms`;
+				tokensEl.textContent = `${tokens}`;
+				rawEl.textContent = JSON.stringify(raw, null, 2);
+				fmtEl.textContent = formatted;
+				// Simple validator mock
+				const meaningful = prompt.length>10;
+				analysisEl.textContent = meaningful? 'Yanıt tutarlı görünüyor ve prompt ile ilişkili.' : 'Yanıt kısa/ilgisiz olabilir.';
+				sentimentEl.textContent = meaningful? 'positive':'neutral';
+				addRow({ts:new Date().toLocaleString(), prompt, status:'success', ms});
+			}catch(e){
+				addRow({ts:new Date().toLocaleString(), prompt, status:'fail', ms:'-' });
+			}
+		});
+		// Seed mock data
+		addRow({ts:new Date().toLocaleString(), prompt:'Hello world', status:'success', ms:240});
+	</script>
+</body>
+</html>

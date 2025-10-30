@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "Web Testing API Collection - Complete",
+    "description": "Üniversite ödevi için hazırlanmış kapsamlı API test collection'ı (sağlamlaştırılmış)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET - Single Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Status & performance",
+              "pm.test('✅ Status code is 200', () => pm.response.to.have.status(200));",
+              "pm.test('✅ Response time < 1000ms', () => pm.expect(pm.response.responseTime).to.be.below(1000));",
+              "",
+              "// Parse",
+              "const body = pm.response.json();",
+              "",
+              "// Stable field checks (tip & varlık)",
+              "pm.test('✅ Has id = 1', () => pm.expect(body.id).to.eql(1));",
+              "pm.test('✅ Has number price', () => pm.expect(body.price).to.be.a('number'));",
+              "pm.test('✅ Has string title', () => pm.expect(body.title).to.be.a('string'));",
+              "pm.test('✅ Has string brand', () => pm.expect(body.brand).to.be.a('string'));",
+              "pm.test('✅ Has string category', () => pm.expect(body.category).to.be.a('string'));",
+              "",
+              "// Optional diff preview (no console.table in Postman)",
+              "const requiredKeys = ['id','title','price','brand','category'];",
+              "const missing = requiredKeys.filter(k => typeof body[k] === 'undefined');",
+              "if(missing.length){",
+              "  console.log('⚠️ Missing keys:', JSON.stringify(missing));",
+              "}",
+              "",
+              "// Basic schema set",
+              "pm.test('✅ Basic schema ok', () => {",
+              "  pm.expect(body).to.have.property('id');",
+              "  pm.expect(body).to.have.property('title');",
+              "  pm.expect(body).to.have.property('price');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/1",
+          "protocol": "https",
+          "host": ["dummyjson","com"],
+          "path": ["products","1"]
+        }
+      }
+    },
+    {
+      "name": "2. POST - Login with JWT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('✅ Login status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "// Token alanı bazı API'lerde farklı olabilir",
+              "const token = body.token || body.accessToken || body.jwt || null;",
+              "pm.test('✅ Token exists', () => pm.expect(token).to.be.a('string'));",
+              "if(token){ pm.environment.set('authToken', token); }",
+              "pm.test('✅ Email (if present) is valid', () => { if(body.email){ pm.expect(body.email).to.match(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/); } });",
+              "pm.test('✅ User id is number', () => { if(typeof body.id !== 'undefined'){ pm.expect(body.id).to.be.a('number'); } });",
+              "console.log('🔐 Token saved (first 24):', token ? token.substring(0,24)+'...' : 'none');"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"emilys\",\n  \"password\": \"emilyspass\",\n  \"expiresInMins\": 30\n}"
+        },
+        "url": {
+          "raw": "https://dummyjson.com/auth/login",
+          "protocol": "https",
+          "host": ["dummyjson","com"],
+          "path": ["auth","login"]
+        }
+      }
+    },
+    {
+      "name": "3. GET - Auth Protected (with JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const code = pm.response.code;",
+              "pm.test('✅ Status is 200 or 401', () => pm.expect([200,401]).to.include(code));",
+              "const body = pm.response.json();",
+              "if(code === 200){",
+              "  pm.test('✅ Has user id', () => pm.expect(body).to.have.property('id'));",
+              "  pm.test('✅ Authorization header present', () => pm.expect(pm.request.headers.get('Authorization')).to.exist);",
+              "} else {",
+              "  console.log('ℹ️ Received', code, '- likely invalid/expired token');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [ { "key": "token", "value": "{{authToken}}", "type": "string" } ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/auth/me",
+          "protocol": "https",
+          "host": ["dummyjson","com"],
+          "path": ["auth","me"]
+        }
+      }
+    },
+    {
+      "name": "4. GET - Products with Versioning (v1)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('✅ Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('✅ Has products array', () => pm.expect(body.products).to.be.an('array'));",
+              "pm.test('✅ Has limit number', () => pm.expect(body.limit).to.be.a('number'));",
+              "pm.test('✅ Has total number', () => pm.expect(body.total).to.be.a('number'));",
+              "console.log('📦 Items:', Array.isArray(body.products)? body.products.length : 0);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [ { "key": "Accept", "value": "application/json", "type": "text" } ],
+        "url": {
+          "raw": "https://dummyjson.com/products?limit=10",
+          "protocol": "https",
+          "host": ["dummyjson","com"],
+          "path": ["products"],
+          "query": [ { "key": "limit", "value": "10" } ]
+        }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "console.log('🚀 Starting request:', pm.info.requestName);",
+          "console.log('⏰ Timestamp:', new Date().toISOString());"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [ "console.log('✅ Done in', pm.response.responseTime + 'ms');" ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [ { "key": "baseUrl", "value": "https://dummyjson.com", "type": "string" } ]
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>UX ve WCAG Test Sayfası</title>
+	<style>
+		:root{--bg:#ffffff;--text:#111111;--muted:#555555;--primary:#0b5fff;--success:#1a8f3e;--danger:#b00020;--focus:#000}
+		*{box-sizing:border-box}
+		html,body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg)}
+		a{color:var(--primary)}
+		header,nav,main,footer{display:block}
+		header{background:#f6f7f9;border-bottom:1px solid #e5e7eb}
+		.container{max-width:1000px;margin:0 auto;padding:1rem}
+		nav ul{list-style:none;display:flex;gap:1rem;margin:0;padding:0}
+		nav a{display:inline-block;padding:.5rem .75rem;border-radius:.375rem;text-decoration:none;color:#0b5fff;font-weight:600}
+		nav a:focus{outline:3px solid var(--focus);outline-offset:2px}
+		.grid{display:grid;grid-template-columns:1fr;gap:1rem}
+		@media(min-width:768px){.grid{grid-template-columns:2fr 1fr}}
+		.card{border:1px solid #e5e7eb;border-radius:.5rem;padding:1rem;background:#fff}
+		label{display:block;font-weight:600;margin-bottom:.25rem}
+		input[type="text"],input[type="email"],textarea{width:100%;padding:.6rem .75rem;border:1px solid #cbd5e1;border-radius:.5rem}
+		input:focus,textarea:focus{outline:3px solid var(--focus);outline-offset:2px}
+		button{display:inline-block;border:0;padding:.6rem 1rem;border-radius:.5rem;font-weight:700;cursor:pointer}
+		button:focus{outline:3px solid var(--focus);outline-offset:2px}
+		.btn-primary{background:#0b5fff;color:#fff}
+		.btn-success{background:#1a8f3e;color:#fff}
+		.btn-danger{background:#b00020;color:#fff}
+		.buttons{display:flex;gap:.5rem;flex-wrap:wrap}
+		footer{margin-top:2rem;padding:1rem 0;border-top:1px solid #e5e7eb;color:var(--muted)}
+		img{max-width:100%;height:auto;border-radius:.5rem}
+	</style>
+</head>
+<body>
+	<header>
+		<div class="container">
+			<h1 id="page-title" tabindex="0">UX ve WCAG Test Sayfası</h1>
+			<nav aria-label="Ana Navigasyon">
+				<ul class="nav" role="menubar">
+					<li role="none"><a role="menuitem" href="#ana" tabindex="0">Ana Sayfa</a></li>
+					<li role="none"><a role="menuitem" href="#hakkimizda" tabindex="0">Hakkımızda</a></li>
+					<li role="none"><a role="menuitem" href="#iletisim" tabindex="0">İletişim</a></li>
+				</ul>
+			</nav>
+		</div>
+	</header>
+	<main id="ana" class="container" tabindex="0">
+		<div class="grid">
+			<section aria-labelledby="content-heading" class="card">
+				<h2 id="content-heading">Lorem Ipsum İçerik</h2>
+				<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque eget nibh non sapien maximus vestibulum. Donec pulvinar, nisl non hendrerit gravida, ipsum nulla egestas justo, sit amet vulputate quam metus nec eros.</p>
+				<p>Integer feugiat, arcu a pulvinar bibendum, tellus est interdum sem, in rhoncus enim nisi sed lacus. Vivamus gravida, arcu non condimentum posuere, velit velit vehicula nunc, at iaculis magna urna in nibh.</p>
+				<figure>
+					<img src="https://picsum.photos/800/400" alt="Soyut doğa temalı placeholder görseli">
+					<figcaption>Placeholder görsel (erişilebilir alt metin ile)</figcaption>
+				</figure>
+				<div class="buttons" aria-label="Kontrast Testi Butonları">
+					<button class="btn-primary" tabindex="0">Birincil Aksiyon</button>
+					<button class="btn-success" tabindex="0">Başarılı Aksiyon</button>
+					<button class="btn-danger" tabindex="0">Uyarı Aksiyonu</button>
+				</div>
+			</section>
+			<section id="iletisim" aria-labelledby="form-heading" class="card">
+				<h2 id="form-heading">İletişim Formu</h2>
+				<form action="#" method="post" aria-describedby="form-desc">
+					<p id="form-desc">Lütfen tüm alanları doldurun. Tüm alanlar için etiketler mevcuttur.</p>
+					<div class="mb-3">
+						<label for="name">Ad Soyad</label>
+						<input type="text" id="name" name="name" required tabindex="0">
+					</div>
+					<div class="mb-3">
+						<label for="email">E-posta</label>
+						<input type="email" id="email" name="email" required tabindex="0">
+					</div>
+					<div class="mb-3">
+						<label for="message">Mesajınız</label>
+						<textarea id="message" name="message" rows="5" required tabindex="0"></textarea>
+					</div>
+					<div class="buttons">
+						<button type="submit" class="btn-primary">Gönder</button>
+						<button type="reset" class="btn-success">Temizle</button>
+					</div>
+				</form>
+			</section>
+		</div>
+	</main>
+	<footer class="container" role="contentinfo">
+		<p id="hakkimizda">© 2025 Erişilebilirlik Testi Örneği • WCAG uygulama denemeleri</p>
+	</footer>
+</body>
+</html>
